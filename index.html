@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GWANGJU — 빛의 도시를 느껴봐</title>
+
+<!-- ===== CDN ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&family=Bebas+Neue&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+<!-- ========================================================
+     STYLE
+     핵심 커스터마이징 포인트:
+     • --yellow, --dark, --white : 브랜드 컬러 3종
+     • --transition : 전역 트랜지션 속도 (0.3s → 느리게 0.6s)
+     • --section-gap : 섹션 간 여백 (120px → 좁게 60px)
+     ======================================================== -->
+<style>
+/* ── 0. CSS 변수 ── */
+:root {
+  --yellow  : #FAFF00;
+  --dark    : #212529;
+  --white   : #F8F9FA;
+  --grey    : #6c757d;
+  --transition: 0.35s ease;
+  --section-gap: 120px;
+  --border-radius: 20px;
+  --font-ko : 'Noto Sans KR', sans-serif;
+  --font-en : 'Bebas Neue', cursive;
+}
+
+/* ── 1. 리셋 & 기본 ── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: var(--font-ko);
+  background: var(--white);
+  color: var(--dark);
+  overflow-x: hidden;
+}
+img { display:block; width:100%; object-fit:cover; }
+a { color:inherit; text-decoration:none; }
+ul { list-style:none; }
+
+/* ── 2. 커스텀 스크롤바 ── */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:var(--dark); }
+::-webkit-scrollbar-thumb { background:var(--yellow); border-radius:3px; }
+
+/* ── 3. 유틸리티 ── */
+.section-label {
+  font-family:var(--font-en);
+  font-size:0.85rem;
+  letter-spacing:0.25em;
+  color:var(--grey);
+  text-transform:uppercase;
+  display:flex; align-items:center; gap:10px;
+}
+.section-label::before {
+  content:''; display:block; width:32px; height:2px;
+  background:var(--yellow);
+}
+.reveal { opacity:0; transform:translateY(40px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-left { opacity:0; transform:translateX(-50px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.reveal-left.visible { opacity:1; transform:translateX(0); }
+
+/* ── 4. 네비게이션 ── */
+/* ✏️ nav 배경 투명도: background rgba의 마지막 값으로 조절 */
+#navbar {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  padding:24px 60px;
+  display:flex; align-items:center; justify-content:space-between;
+  transition:background var(--transition), padding var(--transition);
+}
+#navbar.scrolled {
+  background:rgba(33,37,41,0.95);
+  backdrop-filter:blur(12px);
+  padding:16px 60px;
+}
+.nav-logo {
+  font-family:var(--font-en);
+  font-size:1.8rem;
+  color:var(--white);
+  letter-spacing:0.08em;
+}
+.nav-logo span { color:var(--yellow); }
+.nav-links { display:flex; gap:40px; }
+.nav-links a {
+  font-size:0.85rem; font-weight:700;
+  color:rgba(255,255,255,0.7);
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  position:relative;
+  transition:color var(--transition);
+}
+.nav-links a::after {
+  content:''; position:absolute;
+  bottom:-4px; left:0; width:0; height:2px;
+  background:var(--yellow);
+  transition:width var(--transition);
+}
+.nav-links a:hover { color:var(--yellow); }
+.nav-links a:hover::after { width:100%; }
+
+/* ── 5. HERO 섹션 ── */
+/* ✏️ 배경 오버레이 농도: .hero-overlay의 background-color 알파값 */
+#hero {
+  position:relative;
+  height:100vh; min-height:700px;
+  display:flex; align-items:flex-end;
+  overflow:hidden;
+}
+.hero-bg {
+  position:absolute; inset:0;
+  background:
+    linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 70%, #212529 100%);
+}
+/* 빛 번지는 노이즈 효과 */
+.hero-bg::before {
+  content:'';
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(250,255,0,0.18) 0%, transparent 65%),
+              radial-gradient(ellipse 40% 40% at 20% 70%, rgba(250,255,0,0.08) 0%, transparent 50%);
+}
+.hero-grain {
+  position:absolute; inset:0; z-index:1;
+  opacity:0.06;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px;
+}
+/* 떠다니는 도형 장식 */
+.hero-deco {
+  position:absolute; z-index:2;
+  border-radius:50%;
+  animation:float 6s ease-in-out infinite;
+}
+.hero-deco-1 {
+  width:320px; height:320px;
+  border:1px solid rgba(250,255,0,0.25);
+  top:-80px; right:180px;
+  animation-delay:0s;
+}
+.hero-deco-2 {
+  width:180px; height:180px;
+  background:rgba(250,255,0,0.06);
+  bottom:120px; right:80px;
+  animation-delay:-2s;
+}
+.hero-deco-3 {
+  width:80px; height:80px;
+  background:var(--yellow);
+  top:200px; right:300px;
+  border-radius:0;
+  transform:rotate(45deg);
+  animation:float2 5s ease-in-out infinite;
+  animation-delay:-1s;
+}
+@keyframes float  { 0%,100%{transform:translateY(0)}  50%{transform:translateY(-22px)} }
+@keyframes float2 { 0%,100%{transform:rotate(45deg) translateY(0)} 50%{transform:rotate(45deg) translateY(-14px)} }
+
+.hero-content {
+  position:relative; z-index:10;
+  padding:0 60px 90px;
+  max-width:900px;
+}
+.hero-tag {
+  display:inline-flex; align-items:center; gap:10px;
+  background:rgba(250,255,0,0.12);
+  border:1px solid rgba(250,255,0,0.35);
+  color:var(--yellow);
+  font-size:0.78rem; font-weight:700;
+  letter-spacing:0.2em; text-transform:uppercase;
+  padding:8px 18px; border-radius:100px;
+  margin-bottom:28px;
+}
+.hero-tag i { font-size:0.7rem; }
+.hero-h1 {
+  font-family:var(--font-en);
+  /* ✏️ 헤드라인 크기: font-size 값으로 임팩트 조절 */
+  font-size:clamp(5rem, 12vw, 11rem);
+  line-height:0.9;
+  color:var(--white);
+  letter-spacing:-0.02em;
+}
+.hero-h1 .accent { color:var(--yellow); }
+.hero-h1 .outline {
+  -webkit-text-stroke:2px var(--white);
+  color:transparent;
+}
+.hero-sub {
+  margin-top:28px;
+  font-size:1.05rem; font-weight:300;
+  color:rgba(255,255,255,0.65);
+  max-width:480px; line-height:1.7;
+}
+.hero-cta {
+  margin-top:44px;
+  display:flex; gap:16px; align-items:center;
+}
+.btn-primary {
+  background:var(--yellow); color:var(--dark);
+  font-size:0.9rem; font-weight:900;
+  padding:16px 36px; border-radius:100px;
+  letter-spacing:0.05em;
+  transition:transform var(--transition), box-shadow var(--transition);
+  border:none; cursor:pointer;
+}
+.btn-primary:hover {
+  transform:translateY(-3px);
+  box-shadow:0 12px 36px rgba(250,255,0,0.45);
+}
+.btn-ghost {
+  font-size:0.9rem; font-weight:700;
+  color:rgba(255,255,255,0.7);
+  display:flex; align-items:center; gap:10px;
+  letter-spacing:0.05em;
+  transition:color var(--transition);
+}
+.btn-ghost i {
+  width:44px; height:44px;
+  border-radius:50%; border:1px solid rgba(255,255,255,0.25);
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.8rem;
+  transition:background var(--transition), border-color var(--transition);
+}
+.btn-ghost:hover { color:var(--white); }
+.btn-ghost:hover i { background:var(--yellow); border-color:var(--yellow); color:var(--dark); }
+
+/* 히어로 우측 통계 */
+.hero-stats {
+  position:absolute; right:60px; bottom:90px; z-index:10;
+  display:flex; flex-direction:column; gap:32px; align-items:flex-end;
+}
+.stat-item { text-align:right; }
+.stat-num {
+  font-family:var(--font-en);
+  font-size:2.8rem; color:var(--yellow);
+  line-height:1;
+}
+.stat-desc {
+  font-size:0.75rem; color:rgba(255,255,255,0.5);
+  font-weight:400; letter-spacing:0.1em;
+  margin-top:2px;
+}
+
+/* 스크롤 인디케이터 */
+.scroll-hint {
+  position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+  z-index:10; display:flex; flex-direction:column; align-items:center; gap:8px;
+}
+.scroll-hint span {
+  font-size:0.7rem; letter-spacing:0.2em;
+  color:rgba(255,255,255,0.4); text-transform:uppercase;
+}
+.scroll-line {
+  width:1px; height:60px;
+  background:linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+  animation:scrollDown 1.8s ease-in-out infinite;
+}
+@keyframes scrollDown { 0%{height:0;opacity:1} 100%{height:60px;opacity:0} }
+
+/* ── 6. 인생샷 성지 섹션 ── */
+#curation {
+  padding:var(--section-gap) 60px;
+  background:var(--dark);
+}
+.curation-header {
+  display:flex; justify-content:space-between; align-items:flex-end;
+  margin-bottom:60px;
+}
+.curation-title {
+  font-family:var(--font-en);
+  font-size:clamp(3rem, 7vw, 5.5rem);
+  color:var(--white);
+  line-height:1;
+}
+.curation-title em { color:var(--yellow); font-style:normal; }
+.curation-desc {
+  max-width:320px; text-align:right;
+  font-size:0.9rem; color:rgba(255,255,255,0.5);
+  line-height:1.8;
+}
+
+/* 비대칭 브로큰 그리드 */
+/* ✏️ 카드 높이 비율: grid-template-rows 값으로 조절 */
+.curation-grid {
+  display:grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: 360px 280px;
+  gap:16px;
+}
+.c-card {
+  position:relative; overflow:hidden;
+  border-radius:var(--border-radius);
+  cursor:pointer;
+}
+.c-card:nth-child(1) { grid-row:1/3; }
+.c-card:nth-child(4) {  }
+
+.c-card-img {
+  width:100%; height:100%;
+  transition:transform 0.6s ease;
+}
+/* 각 카드별 배경 컬러 (이미지 대체) */
+.c-card:nth-child(1) .c-card-img img{ width: 100%; height: 100%;}
+.c-card:nth-child(2) .c-card-img img{  width: 100%;height: 100%;}
+.c-card:nth-child(3) .c-card-img img{ width: 100%; height: 100%;}
+.c-card:nth-child(4) .c-card-img img{ width: 100%; height: 100%;}
+.c-card:nth-child(5) .c-card-img img{ width: 100%;height: 100%; }
+
+/* 아이콘 이미지 레이블 */
+.c-place-emoji {
+  position:absolute; top:24px; left:24px; z-index:3;
+  font-size:2rem; line-height:1;
+}
+
+.c-card-overlay {
+  position:absolute; inset:0;
+  background:linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 55%);
+  transition:opacity var(--transition);
+}
+.c-card-info {
+  position:absolute; bottom:0; left:0; right:0;
+  padding:28px;
+  transform:translateY(0);
+}
+.c-card-tag {
+  display:inline-block;
+  background:var(--yellow); color:var(--dark);
+  font-size:0.72rem; font-weight:900;
+  padding:5px 12px; border-radius:100px;
+  letter-spacing:0.08em;
+  margin-bottom:10px;
+}
+.c-card-name {
+  font-size:1.25rem; font-weight:700;
+  color:var(--white); line-height:1.3;
+}
+.c-card-sub {
+  font-size:0.82rem; color:rgba(255,255,255,0.6);
+  margin-top:6px;
+  /* ✏️ 슬라이딩 텍스트: 기본 숨김 → 호버 시 노출 */
+  opacity:0; transform:translateY(8px);
+  transition:opacity var(--transition), transform var(--transition);
+}
+.c-card:hover .c-card-img { transform:scale(1.07); }
+.c-card:hover .c-card-sub { opacity:1; transform:translateY(0); }
+
+/* ── 7. MBTI 코스 섹션 ── */
+#mbti {
+  padding:var(--section-gap) 60px;
+  background:var(--white);
+}
+.mbti-header { margin-bottom:56px; }
+.mbti-title {
+  font-family:var(--font-en);
+  font-size:clamp(3rem, 6vw, 5rem);
+  color:var(--dark); line-height:1.05;
+  margin-top:16px;
+}
+/* 탭 메뉴 */
+.mbti-tabs {
+  display:flex; gap:12px;
+  margin-bottom:48px; flex-wrap:wrap;
+}
+.tab-btn {
+  font-family:var(--font-ko);
+  font-size:0.9rem; font-weight:700;
+  padding:12px 28px; border-radius:100px;
+  border:2px solid var(--dark);
+  background:transparent; color:var(--dark);
+  cursor:pointer;
+  transition:background var(--transition), color var(--transition), border-color var(--transition), transform var(--transition);
+  letter-spacing:0.03em;
+}
+.tab-btn:hover { transform:translateY(-2px); }
+.tab-btn.active {
+  background:var(--dark); color:var(--yellow);
+  border-color:var(--dark);
+}
+/* 탭 패널 */
+.tab-panel { display:none; }
+.tab-panel.active { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+
+.course-visual {
+  position:relative; border-radius:var(--border-radius);
+  overflow:hidden; aspect-ratio:4/3;
+}
+.course-visual-bg {
+  width:100%; height:100%;
+  transition:transform 0.6s ease;
+}
+.course-visual:hover .course-visual-bg { transform:scale(1.05); }
+.course-badge {
+  position:absolute; top:24px; right:24px;
+  background:var(--yellow); color:var(--dark);
+  font-family:var(--font-en); font-size:1.1rem;
+  padding:10px 20px; border-radius:100px;
+  letter-spacing:0.1em;
+}
+
+/* 코스별 배경 */
+#tab-e .course-visual-bg { background:linear-gradient(135deg,#ff6b6b,#ffa07a,#ff4500); }
+#tab-i .course-visual-bg { background:linear-gradient(135deg,#667eea,#764ba2,#4a0080); }
+#tab-n .course-visual-bg { background:linear-gradient(135deg,#11998e,#38ef7d,#0f9b58); }
+#tab-s .course-visual-bg { background:linear-gradient(135deg,#f7971e,#ffd200,#f7971e); }
+
+.course-emoji-wrap {
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:5rem;
+}
+
+.course-info {}
+.course-type {
+  font-family:var(--font-en);
+  font-size:4rem; color:var(--dark);
+  line-height:1; letter-spacing:-0.02em;
+}
+.course-type span { color:var(--yellow); -webkit-text-stroke:2px var(--dark); color:transparent; }
+.course-name {
+  font-size:1.5rem; font-weight:900;
+  margin-top:12px; margin-bottom:20px;
+}
+.course-desc {
+  font-size:0.95rem; line-height:1.85;
+  color:#555;
+}
+.course-spots {
+  margin-top:32px;
+  display:flex; flex-direction:column; gap:14px;
+}
+.spot-item {
+  display:flex; align-items:center; gap:16px;
+  padding:16px 20px;
+  border-radius:12px;
+  background:var(--white);
+  border:1px solid #e9ecef;
+  transition:border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+.spot-item:hover {
+  border-color:var(--yellow);
+  box-shadow:0 4px 20px rgba(250,255,0,0.2);
+  transform:translateX(6px);
+}
+.spot-num {
+  font-family:var(--font-en);
+  font-size:1.8rem; color:var(--yellow);
+  min-width:36px; line-height:1;
+}
+.spot-text { flex:1; }
+.spot-name { font-weight:700; font-size:0.95rem; }
+.spot-addr { font-size:0.8rem; color:var(--grey); margin-top:2px; }
+.spot-icon { font-size:0.85rem; color:var(--grey); }
+
+/* ── 8. 로컬 굿즈 섹션 ── */
+#goods {
+  padding:var(--section-gap) 0 var(--section-gap) 60px;
+  background:var(--dark);
+  overflow:hidden;
+}
+.goods-header {
+  padding-right:60px;
+  display:flex; justify-content:space-between; align-items:flex-end;
+  margin-bottom:48px;
+}
+.goods-title {
+  font-family:var(--font-en);
+  font-size:clamp(3rem, 6vw, 4.5rem);
+  color:var(--white); line-height:1;
+}
+.goods-title em { color:var(--yellow); font-style:normal; }
+.goods-nav { display:flex; gap:12px; }
+.goods-arrow {
+  width:48px; height:48px; border-radius:50%;
+  border:1px solid rgba(255,255,255,0.25);
+  background:transparent; color:var(--white);
+  font-size:0.9rem; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:background var(--transition), border-color var(--transition);
+}
+.goods-arrow:hover { background:var(--yellow); border-color:var(--yellow); color:var(--dark); }
+
+/* 가로 스크롤 */
+/* ✏️ 카드 너비: .goods-card width 값으로 조절 */
+.goods-track-wrap { overflow:hidden; }
+.goods-track {
+  display:flex; gap:24px;
+  transition:transform 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+  will-change:transform;
+}
+.goods-card {
+  flex:0 0 300px;
+  border-radius:var(--border-radius);
+  overflow:hidden;
+  background:#2c2c2c;
+  position:relative;
+  cursor:pointer;
+}
+.goods-img {
+  height:280px;
+  transition:transform 0.6s ease;
+}
+.goods-card:nth-child(1) .goods-img { background:linear-gradient(160deg,#8B4513,#D2691E,#A0522D); }
+.goods-card:nth-child(2) .goods-img { background:linear-gradient(160deg,#2F4F4F,#3CB371,#228B22); }
+.goods-card:nth-child(3) .goods-img { background:linear-gradient(160deg,#800020,#C0392B,#E74C3C); }
+.goods-card:nth-child(4) .goods-img { background:linear-gradient(160deg,#1a1a2e,#16213e,#e94560); }
+.goods-card:nth-child(5) .goods-img { background:linear-gradient(160deg,#2d6a4f,#52b788,#95d5b2); }
+.goods-card:nth-child(6) .goods-img { background:linear-gradient(160deg,#7b2d8b,#9b59b6,#d98ee3); }
+.goods-emoji {
+  position:absolute; top:50%; left:50%;
+  transform:translate(-50%,-70%);
+  font-size:4rem; pointer-events:none;
+  transition:transform 0.4s ease;
+}
+.goods-card:hover .goods-emoji { transform:translate(-50%,-80%) scale(1.1); }
+.goods-card:hover .goods-img { transform:scale(1.06); }
+.goods-body { padding:20px 22px 24px; }
+.goods-cat {
+  font-size:0.72rem; font-weight:700;
+  letter-spacing:0.15em; text-transform:uppercase;
+  color:var(--yellow); margin-bottom:8px;
+}
+.goods-name {
+  font-size:1.05rem; font-weight:700;
+  color:var(--white); line-height:1.4;
+}
+.goods-price {
+  margin-top:12px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.goods-price-val { font-family:var(--font-en); font-size:1.4rem; color:var(--white); }
+.goods-btn {
+  width:36px; height:36px; border-radius:50%;
+  background:var(--yellow); color:var(--dark);
+  border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.85rem;
+  transition:transform var(--transition), box-shadow var(--transition);
+}
+.goods-btn:hover { transform:scale(1.15); box-shadow:0 4px 16px rgba(250,255,0,0.5); }
+
+/* ── 9. FOOTER ── */
+#footer {
+  background:var(--dark);
+  border-top:1px solid rgba(255,255,255,0.08);
+}
+.footer-top {
+  padding:80px 60px 60px;
+  display:grid;
+  /* ✏️ 푸터 레이아웃: grid-template-columns으로 칼럼 비율 조절 */
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap:60px;
+}
+.footer-brand {}
+.footer-logo {
+  font-family:var(--font-en);
+  font-size:2.5rem; color:var(--white);
+  letter-spacing:0.05em; line-height:1;
+}
+.footer-logo span { color:var(--yellow); }
+.footer-tagline {
+  margin-top:16px;
+  font-size:0.9rem; color:rgba(255,255,255,0.5);
+  line-height:1.7; max-width:280px;
+}
+.footer-social {
+  display:flex; gap:14px; margin-top:28px;
+}
+.social-btn {
+  width:42px; height:42px; border-radius:50%;
+  border:1px solid rgba(255,255,255,0.2);
+  display:flex; align-items:center; justify-content:center;
+  color:rgba(255,255,255,0.6); font-size:0.95rem;
+  transition:background var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
+}
+.social-btn:hover {
+  background:var(--yellow); border-color:var(--yellow);
+  color:var(--dark); transform:translateY(-3px);
+}
+.footer-col-title {
+  font-size:0.8rem; font-weight:700;
+  letter-spacing:0.15em; text-transform:uppercase;
+  color:var(--yellow); margin-bottom:24px;
+}
+.footer-col ul { display:flex; flex-direction:column; gap:12px; }
+.footer-col ul li a {
+  font-size:0.88rem; color:rgba(255,255,255,0.55);
+  transition:color var(--transition);
+}
+.footer-col ul li a:hover { color:var(--white); }
+
+/* 교통정보 박스 */
+.transport-box {
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:16px; padding:20px;
+  margin-top:0;
+}
+.transport-item {
+  display:flex; align-items:flex-start; gap:12px;
+  padding:14px 0;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.transport-item:last-child { border-bottom:none; }
+.transport-icon {
+  width:36px; height:36px; border-radius:10px;
+  background:rgba(250,255,0,0.12);
+  display:flex; align-items:center; justify-content:center;
+  color:var(--yellow); font-size:0.9rem; flex-shrink:0;
+}
+.transport-info {}
+.transport-type { font-size:0.78rem; font-weight:700; color:var(--white); }
+.transport-detail { font-size:0.75rem; color:rgba(255,255,255,0.4); margin-top:2px; line-height:1.5; }
+
+.footer-bottom {
+  padding:24px 60px;
+  border-top:1px solid rgba(255,255,255,0.06);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.footer-copy {
+  font-size:0.78rem; color:rgba(255,255,255,0.3);
+}
+.footer-copy strong { color:var(--yellow); }
+
+/* ── 10. 진행 바 (상단 고정) ── */
+#progress-bar {
+  position:fixed; top:0; left:0; z-index:2000;
+  height:3px; background:var(--yellow);
+  width:0%; transition:width 0.1s linear;
+}
+
+/* ── 11. 반응형 (태블릿) ── */
+@media (max-width: 1024px) {
+  #navbar { padding:20px 32px; }
+  #navbar.scrolled { padding:14px 32px; }
+  .nav-links { gap:24px; }
+  .hero-content { padding:0 32px 80px; }
+  .hero-stats { right:32px; bottom:80px; }
+  #curation, #mbti { padding:80px 32px; }
+  #goods { padding:80px 0 80px 32px; }
+  .curation-grid { grid-template-columns:1fr 1fr; }
+  .c-card:nth-child(1) { grid-row:auto; grid-column:1/3; }
+  .c-card:nth-child(4) { grid-column:auto; }
+  .tab-panel.active { grid-template-columns:1fr; }
+  .footer-top { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     PROGRESS BAR
+============================================================ -->
+<div id="progress-bar"></div>
+
+<!-- ============================================================
+     NAVIGATION
+============================================================ -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">GWANG<span>JU</span></a>
+  <div class="nav-links">
+    <a href="#curation">#인생샷</a>
+    <a href="#mbti">MBTI코스</a>
+    <a href="#goods">로컬굿즈</a>
+    <a href="#footer">교통정보</a>
+  </div>
+</nav>
+
+<!-- ============================================================
+     SECTION 1: HERO
+============================================================ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grain"></div>
+
+  <!-- 장식 도형 -->
+  <div class="hero-deco hero-deco-1"></div>
+  <div class="hero-deco hero-deco-2"></div>
+  <div class="hero-deco hero-deco-3"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">
+      <i class="fa-solid fa-location-dot"></i>
+      광주광역시 — 빛의 도시
+    </div>
+    <h1 class="hero-h1">
+      FEEL<br>
+      <span class="accent">GWANG</span><br>
+      <span class="outline">JU</span>
+    </h1>
+    <p class="hero-sub">
+      예술과 맛, 역사와 힙스터 문화가 뒤섞인<br>
+      대한민국에서 가장 뜨거운 도시의 이면을 경험하라.
+    </p>
+    <div class="hero-cta">
+      <a href="#curation" class="btn-primary">지금 탐험하기</a>
+      <a href="#mbti" class="btn-ghost">
+        <i class="fa-solid fa-arrow-right"></i>
+        내 성향 코스 찾기
+      </a>
+    </div>
+  </div>
+
+  <!-- 통계 -->
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">38+</div>
+      <div class="stat-desc">인스타그램 핫플</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">5★</div>
+      <div class="stat-desc">지역 음식 평균 평점</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">무등</div>
+      <div class="stat-desc">국립공원 트레일</div>
+    </div>
+  </div>
+
+  <!-- 스크롤 유도 -->
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 2: 인생샷 성지 (비대칭 브로큰 그리드)
+============================================================ -->
+<section id="curation">
+  <div class="curation-header reveal">
+    <div>
+      <div class="section-label" style="color:rgba(255,255,255,0.4);">Photo Spots</div>
+      <h2 class="curation-title">#인생샷<br><em>성지</em></h2>
+    </div>
+    <p class="curation-desc">
+      필름 카메라든 아이폰이든 상관없어.<br>
+      광주의 골목과 벽화, 카페와 갤러리가<br>
+      당신의 피드를 바꿔줄 테니까.
+    </p>
+  </div>
+
+  <div class="curation-grid reveal">
+
+    <div class="c-card">
+      <div class="c-card-img">
+        <img src="imgs/s1_img1.jpeg" alt="" width="" height="">
+      </div> 
+      <div class="c-place-emoji">🎨</div>
+      <div class="c-card-overlay"></div>
+      <div class="c-card-info">
+        <span class="c-card-tag">#아트뮤지엄</span>
+        <div class="c-card-name">국립아시아문화전당<br>ACC</div>
+        <div class="c-card-sub">지하에 숨겨진 빛과 그림자의 공간.<br>건축 자체가 예술이다.</div>
+      </div>
+    </div>
+
+    <div class="c-card">
+      <div class="c-card-img">
+        <img src="imgs/s1-img2.png" alt="">
+      </div>
+      <div class="c-place-emoji">🍺</div>
+      <div class="c-card-overlay"></div>
+      <div class="c-card-info">
+        <span class="c-card-tag">#힙스터바</span>
+        <div class="c-card-name">동명동 카페골목</div>
+        <div class="c-card-sub">로컬 크래프트 맥주와 빈티지 무드.</div>
+      </div>
+    </div>
+
+    <div class="c-card">
+      <div class="c-card-img">
+        <img src="imgs/s1_img3.jpeg" alt="">
+      </div>
+      <div class="c-place-emoji">🌿</div>
+      <div class="c-card-overlay"></div>
+      <div class="c-card-info">
+        <span class="c-card-tag">#자연치유</span>
+        <div class="c-card-name">무등산 국립공원</div>
+        <div class="c-card-sub">주상절리 서석대, 일출 명소.</div>
+      </div>
+    </div>
+
+    <div class="c-card">
+      <div class="c-card-img">
+        <img src="imgs/s1_img4.jpeg" alt="">
+      </div>
+      <div class="c-place-emoji">🏛️</div>
+      <div class="c-card-overlay"></div>
+      <div class="c-card-info">
+        <span class="c-card-tag">#역사감성</span>
+        <div class="c-card-name">5·18민주광장 & 전일빌딩245</div>
+        <div class="c-card-sub">역사가 현재와 만나는 숙연한 공간. 총탄 흔적이 남은 유리 전시가 인상적.</div>
+      </div>
+    </div>
+
+    <div class="c-card">
+      <div class="c-card-img">
+        <img src="imgs/s1-img5.png" alt="">
+      </div>
+      <div class="c-place-emoji">✨</div>
+      <div class="c-card-overlay"></div>
+      <div class="c-card-info">
+        <span class="c-card-tag">#야경맛집</span>
+        <div class="c-card-name">광주천 & 수피아길</div>
+        <div class="c-card-sub">야간 산책의 성지.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 3: MBTI 성향별 코스 추천
+============================================================ -->
+<section id="mbti">
+  <div class="mbti-header reveal">
+    <div class="section-label">Course Recommend</div>
+    <h2 class="mbti-title">나의 광주<br>MBTI 코스</h2>
+  </div>
+
+  <!-- 탭 버튼 -->
+  <div class="mbti-tabs reveal">
+    <button class="tab-btn active" data-tab="tab-e">⚡ E형 — 에너지 폭발</button>
+    <button class="tab-btn" data-tab="tab-i">🌙 I형 — 조용한 탐험</button>
+    <button class="tab-btn" data-tab="tab-n">🎭 N형 — 감성 몰입</button>
+    <button class="tab-btn" data-tab="tab-s">🍜 S형 — 오감 만족</button>
+  </div>
+
+  <!-- 탭 패널: E형 -->
+  <div id="tab-e" class="tab-panel active">
+    <div class="course-visual">
+      <div class="course-visual-bg">
+        <img src="imgs/s2-1.png" alt="" width="100%" height="100%">
+      </div>
+      <span class="course-badge">E TYPE</span>
+    </div>
+    <div class="course-info">
+      <div class="course-type">EX<span>TRO</span></div>
+      <h3 class="course-name">광주를 온몸으로 느끼는 하루</h3>
+      <p class="course-desc">
+        사람과 에너지로 가득 찬 광주의 활기를 만끽하세요.
+        새벽 시장부터 밤의 라이브 공연까지, 쉼 없이 움직이는 당신을 위한 코스.
+      </p>
+      <div class="course-spots">
+        <div class="spot-item">
+          <div class="spot-num">01</div>
+          <div class="spot-text">
+            <div class="spot-name">양동시장 새벽 투어</div>
+            <div class="spot-addr">광주 서구 양동 · 오전 6~9시 추천</div>
+          </div>
+          <i class="fa-solid fa-chevron-right spot-icon"></i>
+        </div>
+        <div class="spot-item">
+          <div class="spot-num">02</div>
+          <div class="spot-text">
+            <div class="spot-name">ACC 체험형 전시 & 워크숍</div>
+            <div class="spot-addr">국립아시아문화전당 · 국동 38</div>
+          </div>
+          <i class="fa-solid fa-chevron-right spot-icon"></i>
+        </div>
+        <div class="spot-item">
+          <div class="spot-num">03</div>
+          <div class="spot-text">
+            <div class="spot-name">충장축제 / 1913송정역시장</div>
+            <div class="spot-addr">동구 충장로 · 광산구 송정동</div>
+          </div>
+          <i class="fa-solid fa-chevron-right spot-icon"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 탭 패널: I형 -->
+  <div id="tab-i" class="tab-panel">
+    <div class="course-visual">
+      <div class="course-visual-bg"></div>
+      <div class="course-emoji-wrap">📚</div>
+      <span class="course-badge">I TYPE</span>
+    </div>
+    <div class="course-info">
+      <div class="course-type">IN<span>TRO</span></div>
+      <h3 class="course-name">나만 아는 광주를 발견하는 하루</h3>
+      <p class="course-desc">
+        번잡함보다 고요함. 혼자여도 충분한 광주의 이면을 걷습니다.
+        독립서점, 작은 갤러리, 숨겨진 카페까지 — 진짜 광주를 만나세요.
+      </p>
+      <div class="course-spots">
+        <div class="spot-item">
+          <div class="spot-num">01</div>
+          <div class="spot-text">
+            <div class="spot-name">동명동 독립서점 투어</div>
+            <div class="spot-addr">남구 동명동 일대 · 오전 10시~</div>
+          </div>
+          <i class="fa-solid fa-chevron-right spot-icon"></i>
+        </div>
+        <div class="spot-item">
+          <div class="spot-num">02</div>
+          <div class="spot-text">
+            <div class="spot-name">의재미술관 & 춘설헌</div>
+            <div class="spot-addr">북구 운암동 · 조용한 오후 추천</div>
+          </div>
+          <i class="fa-solid fa-chevron-right spot-icon"></i>
+        </div>
+        <div class="spot-item">
+          <div class="spot-num">03</div>
+          <div class="spot-text">
+            <div class="spot-name">무등산 원효사 → 중머리재 산책</div>
+            <div class="spot-addr">북구 금곡동 · 왕복 2시간</div>
+          </div>
+          <i class="fa-solid fa-chevron-right spot-icon"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 탭 패널: N형 -->
+  <div id="tab-n" class="tab-panel">
+    <div class="course-visual">
+      <div class="course-visual-bg"></div>
+      <div class="course-emoji-wrap">🎭</div>
+      <span class="course-badge">N TYPE</span>
+    </div>
+    <div class="course-info">
+      <div class="course-type">IN<span>TUI</span></div>
+      <h3 class="course-name">광주의 이야기에 빠져드는 하루</h3>
+      <p class="course-desc">
+        역사, 예술, 상상력이 뒤엉킨 광주의 서사를 따라갑니다.
+        공간이 말을 걸어오는 순간, 당신은 그 이야기 속 주인공이 됩니다.
+      </p>
+      <div class="course-spots">
+        <div class="spot-item">
+          <div class="spot-num">01</div>
+          <div class="spot-text">
+            <div class="spot-name">전일빌딩245 — 총탄 흔적 전시</div>
+            <div class="spot-addr">동구 금남로 245 · 역사 아카이브</div>
+          </div>
+          <i class="fa-solid fa-chevron-right spot-icon"></i>
+        </div>
+        <div class="spot-item">
+          <div class="spot-num">02</div>
+          <div class="spot-text">
+            <div class="spot-name">ACC 미디어월 & 인터랙티브 아트</div>
+            <div class="spot-addr">동구 문화전당로 38</div>
+          </div>
+          <i class="fa-solid fa-chevron-right spot-icon"></i>
+        </div>
+        <div class="spot-item">
+          <div class="spot-num">03</div>
+          <div class="spot-text">
+            <div class="spot-name">빛고을 미디어아트 야경</div>
+            <div class="spot-addr">광주 일원 · 야간 추천</div>
+          </div>
+          <i class="fa-solid fa-chevron-right spot-icon"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 탭 패널: S형 -->
+  <div id="tab-s" class="tab-panel">
+    <div class="course-visual">
+      <div class="course-visual-bg"></div>
+      <div class="course-emoji-wrap">🍜</div>
+      <span class="course-badge">S TYPE</span>
+    </div>
+    <div class="course-info">
+      <div class="course-type">SEN<span>SOR</span></div>
+      <h3 class="course-name">광주 미식을 정복하는 하루</h3>
+      <p class="course-desc">
+        '먹방의 도시' 광주. 입맛이 까다로운 당신에게도 광주는 절대 실망을 주지 않습니다.
+        떡갈비부터 무등산 수박까지, 오감이 행복한 코스.
+      </p>
+      <div class="course-spots">
+        <div class="spot-item">
+          <div class="spot-num">01</div>
+          <div class="spot-text">
+            <div class="spot-name">양동시장 육전 & 떡갈비</div>
+            <div class="spot-addr">서구 양동 · 광주 전통 맛집 밀집</div>
+          </div>
+          <i class="fa-solid fa-chevron-right spot-icon"></i>
+        </div>
+        <div class="spot-item">
+          <div class="spot-num">02</div>
+          <div class="spot-text">
+            <div class="spot-name">1913송정역시장 거리 음식</div>
+            <div class="spot-addr">광산구 송정동 · 핫도그·납작만두</div>
+          </div>
+          <i class="fa-solid fa-chevron-right spot-icon"></i>
+        </div>
+        <div class="spot-item">
+          <div class="spot-num">03</div>
+          <div class="spot-text">
+            <div class="spot-name">무등산 수박 & 광주 한정식</div>
+            <div class="spot-addr">북구 일원 · 여름 한정 특산품</div>
+          </div>
+          <i class="fa-solid fa-chevron-right spot-icon"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 4: 로컬 굿즈 (가로 스크롤 슬라이드)
+============================================================ -->
+<section id="goods">
+  <div class="goods-header reveal">
+    <div>
+      <div class="section-label" style="color:rgba(255,255,255,0.4);">Local Goods</div>
+      <h2 class="goods-title">광주를<br><em>집에 담다</em></h2>
+    </div>
+    <div class="goods-nav" style="padding-right:60px;">
+      <button class="goods-arrow" id="goods-prev"><i class="fa-solid fa-arrow-left"></i></button>
+      <button class="goods-arrow" id="goods-next"><i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <div class="goods-track-wrap reveal">
+    <div class="goods-track" id="goodsTrack">
+
+      <div class="goods-card">
+        <div class="goods-img"></div>
+        <div class="goods-emoji">🫙</div>
+        <div class="goods-body">
+          <div class="goods-cat">Food</div>
+          <div class="goods-name">무등산 수박청<br>소용량 패키지</div>
+          <div class="goods-price">
+            <span class="goods-price-val">18,000</span>
+            <button class="goods-btn"><i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="goods-card">
+        <div class="goods-img"></div>
+        <div class="goods-emoji">🌿</div>
+        <div class="goods-body">
+          <div class="goods-cat">Tea</div>
+          <div class="goods-name">춘설헌 전통 녹차<br>명인 블렌드</div>
+          <div class="goods-price">
+            <span class="goods-price-val">24,000</span>
+            <button class="goods-btn"><i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="goods-card">
+        <div class="goods-img"></div>
+        <div class="goods-emoji">🎨</div>
+        <div class="goods-body">
+          <div class="goods-cat">Art Print</div>
+          <div class="goods-name">ACC 공식 리소 프린트<br>2024 한정판</div>
+          <div class="goods-price">
+            <span class="goods-price-val">32,000</span>
+            <button class="goods-btn"><i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="goods-card">
+        <div class="goods-img"></div>
+        <div class="goods-emoji">🖤</div>
+        <div class="goods-body">
+          <div class="goods-cat">Apparel</div>
+          <div class="goods-name">빛고을 크루 그래픽<br>헤비웨이트 티셔츠</div>
+          <div class="goods-price">
+            <span class="goods-price-val">39,000</span>
+            <button class="goods-btn"><i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="goods-card">
+        <div class="goods-img"></div>
+        <div class="goods-emoji">🫖</div>
+        <div class="goods-body">
+          <div class="goods-cat">Craft</div>
+          <div class="goods-name">남도 전통 옹기<br>미니 항아리 세트</div>
+          <div class="goods-price">
+            <span class="goods-price-val">45,000</span>
+            <button class="goods-btn"><i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="goods-card">
+        <div class="goods-img"></div>
+        <div class="goods-emoji">💜</div>
+        <div class="goods-body">
+          <div class="goods-cat">Stationery</div>
+          <div class="goods-name">민주화운동 아카이브<br>노트 & 엽서 세트</div>
+          <div class="goods-price">
+            <span class="goods-price-val">15,000</span>
+            <button class="goods-btn"><i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /goods-track -->
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 5: FOOTER — 교통 정보 & SNS
+============================================================ -->
+<footer id="footer">
+  <div class="footer-top">
+
+    <!-- 브랜드 -->
+    <div class="footer-brand reveal-left">
+      <div class="footer-logo">GWANG<span>JU</span></div>
+      <p class="footer-tagline">
+        빛의 도시, 예술의 도시, 맛의 도시.<br>
+        한 번 오면 반드시 다시 찾게 되는 곳.<br>
+        광주광역시 공식 관광 안내.
+      </p>
+      <div class="footer-social">
+        <a href="#" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" class="social-btn"><i class="fa-brands fa-youtube"></i></a>
+        <a href="#" class="social-btn"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="#" class="social-btn"><i class="fa-brands fa-x-twitter"></i></a>
+      </div>
+    </div>
+
+    <!-- 교통 정보 -->
+    <div class="footer-col reveal">
+      <div class="footer-col-title">교통 정보</div>
+      <div class="transport-box">
+        <div class="transport-item">
+          <div class="transport-icon"><i class="fa-solid fa-train"></i></div>
+          <div class="transport-info">
+            <div class="transport-type">KTX 광주송정역</div>
+            <div class="transport-detail">서울 → 광주 약 1시간 30분<br>하루 20여 회 운행</div>
+          </div>
+        </div>
+        <div class="transport-item">
+          <div class="transport-icon"><i class="fa-solid fa-plane"></i></div>
+          <div class="transport-info">
+            <div class="transport-type">광주공항 (KWJ)</div>
+            <div class="transport-detail">제주·김포·부산 노선 운항<br>시내까지 버스 30분</div>
+          </div>
+        </div>
+        <div class="transport-item">
+          <div class="transport-icon"><i class="fa-solid fa-bus"></i></div>
+          <div class="transport-info">
+            <div class="transport-type">고속버스 / 시내버스</div>
+            <div class="transport-detail">유스퀘어 터미널 출발<br>시내버스·지하철 환승 편리</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 빠른 링크 -->
+    <div class="footer-col reveal">
+      <div class="footer-col-title">빠른 링크</div>
+      <ul>
+        <li><a href="#">광주 공식 관광 홈페이지</a></li>
+        <li><a href="#">숙박 예약 안내</a></li>
+        <li><a href="#">축제 & 행사 캘린더</a></li>
+        <li><a href="#">관광 안내소 위치</a></li>
+        <li><a href="#">광주 시티투어 버스</a></li>
+      </ul>
+    </div>
+
+    <!-- 연락처 -->
+    <div class="footer-col reveal">
+      <div class="footer-col-title">관광 안내</div>
+      <ul>
+        <li><a href="tel:062-613-6600"><i class="fa-solid fa-phone" style="margin-right:8px;color:var(--yellow);font-size:0.75rem;"></i>062-613-6600</a></li>
+        <li><a href="#">광주시청 문화관광과</a></li>
+        <li><a href="#">관광 불편 신고</a></li>
+        <li><a href="#">외국인 관광 안내</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-copy">
+      © 2025 <strong>GWANGJU</strong> Tourism. 광주광역시 공식 관광 안내 웹페이지.
+    </div>
+    <div class="footer-copy">
+      Design by <strong>GJ Creative Lab</strong>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     jQuery — 기능별 주석 포함
+============================================================ -->
+<script>
+$(function () {
+
+  /* ──────────────────────────────────────────
+   * 1. 상단 진행 바 (스크롤 퍼센트 표시)
+   * ✏️ height: #progress-bar의 height로 두께 조절
+   * ────────────────────────────────────────── */
+  $(window).on('scroll', function () {
+    var scrollTop   = $(this).scrollTop();
+    var docHeight   = $(document).height() - $(window).height();
+    var progress    = (scrollTop / docHeight) * 100;
+    $('#progress-bar').css('width', progress + '%');
+  });
+
+
+  /* ──────────────────────────────────────────
+   * 2. 네비게이션 — 스크롤 시 배경 추가 & 활성 링크 하이라이트
+   * ────────────────────────────────────────── */
+  $(window).on('scroll', function () {
+    if ($(this).scrollTop() > 80) {
+      $('#navbar').addClass('scrolled');
+    } else {
+      $('#navbar').removeClass('scrolled');
+    }
+  });
+
+
+  /* ──────────────────────────────────────────
+   * 3. 스크롤 리빌 애니메이션 (Intersection Observer 방식)
+   * ✏️ threshold: 0.15 → 높일수록 더 내려와야 나타남
+   * ────────────────────────────────────────── */
+  var revealObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        $(entry.target).addClass('visible');
+        // 한 번 나타나면 옵저버 해제 (성능 최적화)
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  // .reveal, .reveal-left 클래스에 모두 적용
+  $('.reveal, .reveal-left').each(function () {
+    revealObserver.observe(this);
+  });
+
+
+  /* ──────────────────────────────────────────
+   * 4. MBTI 탭 메뉴 전환
+   * ✏️ 탭 전환 속도: fadeIn(300) 숫자로 조절 (ms)
+   * ────────────────────────────────────────── */
+  $('.tab-btn').on('click', function () {
+    var targetId = $(this).data('tab');
+
+    // 탭 버튼 활성화
+    $('.tab-btn').removeClass('active');
+    $(this).addClass('active');
+
+    // 패널 전환: 현재 패널 페이드아웃 → 대상 패널 페이드인
+    $('.tab-panel').stop(true, true).fadeOut(200, function () {
+      // 모든 패널 숨기기
+      $('.tab-panel').removeClass('active').hide();
+      // 대상 패널 보이기
+      $('#' + targetId).addClass('active').hide().fadeIn(300);
+    });
+  });
+
+
+  /* ──────────────────────────────────────────
+   * 5. 로컬 굿즈 가로 슬라이드
+   * ✏️ cardWidth: 카드 1장 + 간격 (px) — CSS .goods-card flex-basis와 맞춰야 함
+   * ✏️ 슬라이드 속도: transition CSS의 0.5s와 animate duration을 동일하게
+   * ────────────────────────────────────────── */
+  var goodsIndex    = 0;
+  var cardWidth     = 300 + 24;   // 카드 너비 + gap
+  var totalCards    = $('#goodsTrack .goods-card').length;
+  var visibleCards  = Math.floor($('.goods-track-wrap').width() / cardWidth);
+  var maxIndex      = totalCards - visibleCards;
+
+  function updateGoodsSlide() {
+    var offset = -(goodsIndex * cardWidth);
+    $('#goodsTrack').css('transform', 'translateX(' + offset + 'px)');
+    // 버튼 활성/비활성
+    $('#goods-prev').css('opacity', goodsIndex <= 0 ? 0.3 : 1);
+    $('#goods-next').css('opacity', goodsIndex >= maxIndex ? 0.3 : 1);
+  }
+
+  $('#goods-next').on('click', function () {
+    if (goodsIndex < maxIndex) {
+      goodsIndex++;
+      updateGoodsSlide();
+    }
+  });
+
+  $('#goods-prev').on('click', function () {
+    if (goodsIndex > 0) {
+      goodsIndex--;
+      updateGoodsSlide();
+    }
+  });
+
+  // 초기 상태 세팅
+  updateGoodsSlide();
+
+  // 터치 스와이프 지원 (모바일)
+  var touchStartX = 0;
+  $('#goodsTrack').on('touchstart', function (e) {
+    touchStartX = e.originalEvent.changedTouches[0].clientX;
+  });
+  $('#goodsTrack').on('touchend', function (e) {
+    var diff = touchStartX - e.originalEvent.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0 && goodsIndex < maxIndex) { goodsIndex++; updateGoodsSlide(); }
+      if (diff < 0 && goodsIndex > 0)        { goodsIndex--; updateGoodsSlide(); }
+    }
+  });
+
+
+  /* ──────────────────────────────────────────
+   * 6. 부드러운 앵커 스크롤 (네비 링크 클릭)
+   * ✏️ offset: 내비바 높이 보정 (px), scrollTop -= 80
+   * ────────────────────────────────────────── */
+  $('a[href^="#"]').on('click', function (e) {
+    var target = $(this.hash);
+    if (target.length) {
+      e.preventDefault();
+      $('html, body').animate({
+        scrollTop: target.offset().top - 80
+      }, 700, 'swing');
+    }
+  });
+
+
+  /* ──────────────────────────────────────────
+   * 7. 인생샷 카드 — 호버 시 텍스트 슬라이딩은 CSS 처리
+   *    (jQuery로 추가 parallax tilt 효과 적용)
+   * ✏️ tiltAmount: 기울기 강도 (5 → 강하게, 2 → 약하게)
+   * ────────────────────────────────────────── */
+  var tiltAmount = 6;
+  $('.c-card').on('mousemove', function (e) {
+    var $card  = $(this);
+    var offset = $card.offset();
+    var w = $card.width();
+    var h = $card.height();
+    var x = e.pageX - offset.left - w / 2;
+    var y = e.pageY - offset.top  - h / 2;
+    var rotX = -(y / h) * tiltAmount;
+    var rotY =  (x / w) * tiltAmount;
+    $card.css({
+      'transform': 'perspective(800px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg) scale(1.02)',
+      'transition': 'transform 0.1s ease'
+    });
+  }).on('mouseleave', function () {
+    $(this).css({
+      'transform': 'perspective(800px) rotateX(0) rotateY(0) scale(1)',
+      'transition': 'transform 0.5s ease'
+    });
+  });
+
+}); // END document.ready
+</script>
+
+</body>
+</html>
